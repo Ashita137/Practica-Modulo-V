@@ -1,6 +1,5 @@
 ------Práctica 1------
 -Parte 1: Preparación del Nodo 1 (Origen)
-date
 cd Desktop/
 mkdir syncCarpeta
 cd syncCarpeta/
@@ -15,11 +14,11 @@ ip a
 pwd
 
 -Parte 3: Configuración de Sincronización y Automatización en el Nodo 1
-rsync -avz /home/amoises/Desktop/syncCarpeta/ amoises@192.168.122.15:/home/amoises/Desktop/sync_nodo2
+rsync -avz /home/acespedes/Desktop/syncCarpeta/ acespedes@iphost:/home/acespedes/Desktop/sync_nodo2
 nano rsync.sh
 
 #!/bin/bash
-rsync -avz /home/amoises/Desktop/syncCarpeta/ amoises@192.168.122.15:/home/amoises/Desktop/sync_nodo2
+rsync -avz /home/acespedes/Desktop/syncCarpeta/ acespedes@iphost:/home/acespedes/Desktop/sync_nodo2
 chmod +x rsync.sh
 pwd
 crontab -e
@@ -28,8 +27,8 @@ crontab -e
 
 -Parte 4: Autenticación SSH sin contraseña (Nodo 1)
 ssh-keygen
-ssh-copy-id amoises@192.168.122.15
-ssh amoises@192.168.122.15
+ssh-copy-id acespedes@iphost
+ssh acespedes@iphost
 exit
 
 -Parte 5: Verificación de la Sincronización
