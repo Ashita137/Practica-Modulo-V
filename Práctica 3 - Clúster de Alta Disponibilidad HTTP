@@ -52,6 +52,7 @@ sudo dnf install keepalived -y
 sudo nano /etc/keepalived/keepalived.conf
 
 #Configuracion para keepalived
+-Nodo1
 global_defs {
     router_id NODO1
 }
@@ -68,7 +69,7 @@ vrrp_instance VI_1 {
     }
 }
 
-
+-Nodo2
 global_defs {
     router_id NODO2
 }
@@ -90,8 +91,12 @@ vrrp_instance VI_1 {
 sudo systemctl start keepalived
 sudo systemctl status keepalived
 
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-protocol=vrrp  
+sudo firewall-cmd --reload
+
 [General / Terminal Externa]:
-ping 192.168.122.121
+ping ipvirtualkeepalived
 
 -Parte 7: Pruebas de Resiliencia y Conmutación por Fallo (Failover)
 [En el Nodo 1]:
@@ -101,4 +106,4 @@ sudo reboot
 sudo systemctl status keepalived
 
 [General / Terminal Externa]:
-ping 192.168.122.122
+ping ipvirtualcluster
