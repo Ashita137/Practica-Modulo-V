@@ -1,17 +1,19 @@
-------Práctica 2------
 -Parte 1: Verificación de Red y Configuración Inicial (Ambos Nodos)
 [En el Nodo 1]:
-date
 ip a
 [En el Nodo 2]:
 ip a
 
+--Si falta un repo
+sudo subscription-manager repos --enable rhel-10-for-x86_64-highavailability-rpms
+
 -Parte 2: Configuración de Hostnames y Paquetes (Ambos Nodos)
 [En el Nodo 1]:
 sudo nano /etc/hosts
+ipnodo1 nodo1.cluster.lan nodo1
+ipnodo2 nodo2.cluster.lan nodo2
 
-192.168.122.14 nodo1.cluster.lan nodo1
-192.168.122.15 nodo2.cluster.lan nodo2
+sudo hostnamectl set-hostname nodo1.cluster.lan 
 
 sudo dnf repolist --all
 sudo dnf install pacemaker corosync pcs -y
@@ -21,9 +23,10 @@ sudo passwd hacluster
 
 [En el Nodo 2]:
 sudo nano /etc/hosts
+ipnodo1 nodo1.cluster.lan nodo1
+ipnodo2 nodo2.cluster.lan nodo2
 
-192.168.122.14 nodo1.cluster.lan nodo1
-192.168.122.15 nodo2.cluster.lan nodo2
+sudo hostnamectl set-hostname nodo1.cluster.lan 
 
 sudo dnf install pacemaker corosync pcs -y
 sudo systemctl stop firewalld
@@ -32,17 +35,17 @@ sudo passwd hacluster
 
 -Parte 3: Inicialización del Servicio de Gestión (Ambos Nodos)
 [En el Nodo 1]:
-sudo systemctl start pcsd
+sudo systemctl enable --now pcsd
 [En el Nodo 2]:
-sudo systemctl start pcsd
+sudo systemctl enable --now pcsd
 
 -Parte 4: Autenticación, Creación y Configuración del Clúster (Nodo 1)
 sudo pcs host auth nodo1 nodo2
 sudo pcs cluster setup pollosAmarillos nodo1 nodo2 --start --enable
 sudo pcs property set stonith-enabled=false
 sudo pcs property set no-quorum-policy=ignore
-sudo pcs resource create VIP_pollito ocf:heartbeat:IPaddr2 ip=192.168.122.122 op monitor interval=5s
-ping -c 4 192.168.122.122
+sudo pcs resource create VIP_pollito ocf:heartbeat:IPaddr2 ip=ipvirtual cidr_netmask=24 op monitor interval=5s 
+ping -c 4 ipvirtual
 
 -Parte 5: Verificación del Estado del Clúster
 [En el Nodo 1]:
@@ -51,12 +54,13 @@ sudo pcs status
 sudo pcs status
 
 -Parte 6: Pruebas de Resiliencia y Conmutación por Error (Failover)
-ping 192.168.122.122
+ping ipvirtual
 [En el Nodo 1]:
 sudo reboot
 
 nmcli connection show
-nmcli connection down enp1s0
+nmcli connection down ens33
+nmcli connection up ens33
 
 [En el Nodo 2]:
 sudo pcs status
