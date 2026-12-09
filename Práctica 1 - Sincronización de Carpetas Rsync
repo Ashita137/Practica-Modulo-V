@@ -1,4 +1,8 @@
-------Práctica 1------
+-Parte 0: Ambos Nodos
+sudo dnf install -y rsync                
+sudo systemctl enable --now sshd          
+sudo systemctl enable --now crond    
+
 -Parte 1: Preparación del Nodo 1 (Origen)
 cd Desktop/
 mkdir syncCarpeta
@@ -10,19 +14,22 @@ cd ..
 pwd
 
 -Parte 2: Preparación del Nodo 2 (Destino)
-ip a
-pwd
+ip a                                   
+mkdir -p ../Desktop/sync_nodo2
 
 -Parte 3: Configuración de Sincronización y Automatización en el Nodo 1
 rsync -avz /home/acespedes/Desktop/syncCarpeta/ acespedes@iphost:/home/acespedes/Desktop/sync_nodo2
-nano rsync.sh
 
+ssh acespedes@iphost
+ls ~/Desktop/sync_nodo2
+
+nano rsync.sh
 #!/bin/bash
 rsync -avz /home/acespedes/Desktop/syncCarpeta/ acespedes@iphost:/home/acespedes/Desktop/sync_nodo2
 chmod +x rsync.sh
 pwd
-crontab -e
 
+crontab -e
 * * * * * /home/usuario/Desktop/rsync.sh
 
 -Parte 4: Autenticación SSH sin contraseña (Nodo 1)
@@ -36,8 +43,6 @@ exit
 cd syncCarpeta/
 touch prueba_final.txt
 [En el Nodo 2]:
-ls
-ls pr
 cd ..
 ls sync_nodo2/
 ls
